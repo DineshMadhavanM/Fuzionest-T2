@@ -1,0 +1,19 @@
+# Local environment & secrets
+.env
+venv/
+.venv/
+
+# Local vector database (rebuilt automatically on startup)
+chroma_db/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Git & IDE files
+.git/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
