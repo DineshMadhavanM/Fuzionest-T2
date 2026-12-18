@@ -502,26 +502,42 @@ HTML_PAGE = r"""<!DOCTYPE html>
         html += '<div class="grid-2">';
 
         html += '<div class="card"><div class="card-header"><h2>Two-Agent Verification Log</h2></div><div class="timeline-item">';
+        const notFoundMsg = 'does not contain sufficient information';
+        const sourceRefs = data.sources.length
+          ? data.sources.map(s => `Page ${s.page_number} (${escapeHtml(s.section_name)})`).join(' · ')
+          : 'No matching policy pages';
+
         for (const turn of data.history) {
           const label = turn.round === 0
-            ? 'Agent 1 &ndash; Initial Answer'
-            : `Agent 1 &ndash; Revised Answer (Round ${turn.round})`;
+            ? 'Agent 1 &ndash; Initial Draft'
+            : `Agent 1 &ndash; Revision (Round ${turn.round})`;
+          const isNotMentioned = turn.answer.toLowerCase().includes(notFoundMsg);
+          const a1Status = isNotMentioned
+            ? 'Not mentioned in document'
+            : 'Answered with policy citations';
 
           html += `
             <div class="agent-box answerer">
               <div class="agent-title"><span>${label}</span><span class="badge info">Answerer</span></div>
-              <div class="answer-body">${formatAnswerHtml(turn.answer)}</div>
+              <div class="answer-body"><strong>Status:</strong> ${a1Status}<br/><strong>Citations:</strong> ${sourceRefs}</div>
+              <details style="margin-top:6px;font-size:0.84rem;">
+                <summary style="cursor:pointer;color:var(--heading);font-weight:600;">View full draft</summary>
+                <div class="answer-body" style="margin-top:6px;">${formatAnswerHtml(turn.answer)}</div>
+              </details>
             </div>
           `;
 
           const isPass = turn.verification.verification_status === 'PASS';
           const chkClass = isPass ? 'checker-pass' : 'checker-fail';
           const chkBadge = isPass ? '<span class="badge pass">PASS</span>' : '<span class="badge fail">FAIL</span>';
+          const chkSummary = isPass
+            ? (isNotMentioned ? 'Verified: Not mentioned in document' : `Verified citations (${sourceRefs})`)
+            : 'Verification failed — revision requested';
 
           html += `
             <div class="agent-box ${chkClass}">
               <div class="agent-title"><span>Agent 2 &ndash; Checker Audit</span>${chkBadge}</div>
-              <div class="answer-body"><strong>Feedback:</strong> ${escapeHtml(turn.verification.feedback)}</div>
+              <div class="answer-body"><strong>Result:</strong> ${chkSummary}<br/><strong>Feedback:</strong> ${escapeHtml(turn.verification.feedback)}</div>
           `;
           if (turn.verification.unsupported_statements.length) {
             html += '<div style="margin-top:6px"><strong>Unsupported Claims:</strong><ul class="sub-list">' +
