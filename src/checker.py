@@ -27,7 +27,7 @@ Your job is to examine every factual statement in the Answerer's response and ve
 VERIFICATION RULES:
 1. Do NOT approve an answer merely because it sounds reasonable or matches general HR knowledge.
 2. Every factual claim (numbers, eligibility, durations, rules, procedures) MUST be explicitly present in the retrieved chunks.
-3. Check that page numbers and section citations match the retrieved chunks accurately.
+3. Check that page numbers and section citations match the retrieved chunks accurately. Note: if a chunk's text itself contains a section heading (e.g., "5. Casual Leave (CL)"), citing either that heading from the chunk text OR the chunk's section metadata is valid.
 4. If the Answerer states that the document does not contain sufficient information to answer the question, and the retrieved chunks indeed do not answer the question, return PASS.
 5. If any claim is unsupported, fabricated, assumed, or has missing/incorrect citations, return FAIL with clear feedback.
 
