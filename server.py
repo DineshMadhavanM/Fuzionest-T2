@@ -25,7 +25,7 @@ from src.retriever import PolicyRetriever
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))
 
-HTML_PAGE = """<!DOCTYPE html>
+HTML_PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -393,13 +393,6 @@ HTML_PAGE = """<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="meta-grid" id="statusBar">
-      <div class="meta-pill"><div class="meta-label">Policy Document</div><div class="meta-value">Loading...</div></div>
-      <div class="meta-pill"><div class="meta-label">Pages / Chunks</div><div class="meta-value">...</div></div>
-      <div class="meta-pill"><div class="meta-label">Embeddings</div><div class="meta-value">all-MiniLM-L6-v2</div></div>
-      <div class="meta-pill"><div class="meta-label">Groq LLM</div><div class="meta-value">...</div></div>
-    </div>
-
     <div class="search-panel">
       <div class="input-box">
         <input id="questionInput" type="text" placeholder="Ask a question about the HR leave policy..." />
@@ -430,17 +423,6 @@ HTML_PAGE = """<!DOCTYPE html>
   </div>
 
   <script>
-    async function loadStatus() {
-      const res = await fetch('/status');
-      const data = await res.json();
-      document.getElementById('statusBar').innerHTML = `
-        <div class="meta-pill"><div class="meta-label">Policy Document</div><div class="meta-value" title="${escapeHtml(data.document_name)}">${escapeHtml(data.document_name)}</div></div>
-        <div class="meta-pill"><div class="meta-label">Indexed Content</div><div class="meta-value">${data.total_pages} Pages &middot; ${data.total_chunks} Chunks</div></div>
-        <div class="meta-pill"><div class="meta-label">Embeddings + Vector DB</div><div class="meta-value">all-MiniLM-L6-v2 &middot; ChromaDB</div></div>
-        <div class="meta-pill"><div class="meta-label">Groq LLM</div><div class="meta-value">${escapeHtml(data.model_name)}</div></div>
-      `;
-    }
-
     function useSample(btn) {
       document.getElementById('questionInput').value = btn.getAttribute('data-q');
       askQuestion();
@@ -590,8 +572,6 @@ HTML_PAGE = """<!DOCTYPE html>
     document.getElementById('questionInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') askQuestion();
     });
-
-    loadStatus();
   </script>
 </body>
 </html>
