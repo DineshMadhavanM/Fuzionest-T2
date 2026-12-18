@@ -33,7 +33,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <title>Two-Agent RAG Policy Assistant</title>
   <style>
     :root {
-      --sidebar-bg: #17243A;
+      --header-bg: #17243A;
       --bg: #F8FAFC;
       --card: #FFFFFF;
       --answerer-bg: #EFF6FF;
@@ -44,6 +44,8 @@ HTML_PAGE = r"""<!DOCTYPE html>
       --muted: #64748B;
       --verified: #16A34A;
       --warning: #D97706;
+      --fail: #DC2626;
+      --accent: #17243A;
     }
     * { box-sizing: border-box; }
     body {
@@ -51,33 +53,109 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      height: 100vh;
-      display: flex;
-      overflow: hidden;
+      line-height: 1.55;
+      min-height: 100vh;
     }
-
-    /* Left Sidebar (ChatGPT / Gemini style) */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
     .sidebar {
-      width: 280px;
-      background: var(--sidebar-bg);
-      color: #F8FAFC;
+      background: var(--header-bg);
+      color: #E2E8F0;
+      padding: 20px 16px;
+      border-right: 1px solid #0f172a;
       display: flex;
       flex-direction: column;
-      flex-shrink: 0;
-      border-right: 1px solid #0f172a;
+      gap: 14px;
     }
-    .sidebar-header {
-      padding: 18px 16px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .brand {
+    .sidebar-head {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94A3B8;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .clear-btn {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #CBD5E1;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .clear-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+    }
+    .history-empty {
+      font-size: 0.82rem;
+      color: #94A3B8;
+    }
+    .history-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 9px 10px;
+      text-align: left;
+      color: #F8FAFC;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .history-item:hover, .history-item.active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 0.72rem;
+      color: #CBD5E1;
+    }
+    .main-area {
+      min-width: 0;
+    }
+    .top-header {
+      background: var(--header-bg);
+      color: #FFFFFF;
+      padding: 20px 24px;
+      border-bottom: 1px solid #0f172a;
+    }
+    .top-header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .eyebrow {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.98rem;
-      font-weight: 700;
-      color: #FFFFFF;
-      margin-bottom: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
     .dot {
       width: 8px;
@@ -85,178 +163,175 @@ HTML_PAGE = r"""<!DOCTYPE html>
       border-radius: 50%;
       background: var(--verified);
     }
-    .brand-sub {
-      font-size: 0.76rem;
-      color: #94A3B8;
-      margin-bottom: 12px;
-    }
-    .new-chat-btn {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      background: rgba(255, 255, 255, 0.08);
-      color: #FFFFFF;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.15s ease;
-    }
-    .new-chat-btn:hover { background: rgba(255, 255, 255, 0.16); }
-
-    .history-section {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 10px;
-    }
-    .history-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 8px 8px;
-      font-size: 0.72rem;
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.65rem;
       font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #94A3B8;
-    }
-    .clear-btn {
-      background: none;
-      border: none;
-      color: #94A3B8;
-      font-size: 0.72rem;
-      cursor: pointer;
-      padding: 0;
-    }
-    .clear-btn:hover { color: #FFFFFF; }
-    .history-item {
-      width: 100%;
-      background: transparent;
-      border: none;
-      color: #E2E8F0;
-      text-align: left;
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 4px;
-      display: block;
-    }
-    .history-item:hover, .history-item.active {
-      background: rgba(255, 255, 255, 0.12);
       color: #FFFFFF;
+      letter-spacing: -0.02em;
     }
-    .history-empty {
-      padding: 8px 10px;
-      font-size: 0.82rem;
-      color: #64748B;
+    .subtitle {
+      color: #CBD5E1;
+      font-size: 0.92rem;
+      margin: 0;
     }
-
-    /* Main Chat Workspace */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      background: var(--bg);
-    }
-    .chat-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 24px 20px 32px;
-    }
-    .chat-container {
-      max-width: 880px;
+    .container {
+      max-width: 1080px;
       margin: 0 auto;
+      padding: 24px 20px 60px;
     }
-
-    /* Welcome screen */
-    .welcome {
-      text-align: center;
-      padding: 40px 12px 20px;
-    }
-    .welcome h1 {
-      margin: 0 0 8px;
-      font-size: 1.75rem;
-      color: var(--heading);
-    }
-    .welcome p {
-      margin: 0 0 24px;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-    .demo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-      text-align: left;
-    }
-    .demo-card {
+    .search-panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .demo-card:hover {
-      border-color: var(--heading);
-      box-shadow: 0 4px 12px rgba(23, 36, 58, 0.08);
-    }
-    .demo-tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--heading);
-      margin-bottom: 4px;
-    }
-    .demo-text {
-      font-size: 0.86rem;
-      color: var(--text);
-    }
-
-    /* Chat messages */
-    .msg-row {
-      margin-bottom: 22px;
-    }
-    .user-bubble-wrap {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 14px;
-    }
-    .user-bubble {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--heading);
-      padding: 12px 16px;
-      border-radius: 14px 14px 4px 14px;
-      max-width: 78%;
-      font-weight: 500;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
-    }
-    .assistant-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
-    .assistant-card.pass { border-left: 4px solid var(--verified); }
-    .assistant-card.fail { border-left: 4px solid var(--warning); }
+    .input-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--heading);
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input[type="text"]:focus {
+      border-color: var(--header-bg);
+    }
+    button.primary {
+      padding: 12px 22px;
+      border-radius: 8px;
+      border: none;
+      background: var(--header-bg);
+      color: #FFFFFF;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: opacity 0.15s ease;
+    }
+    button.primary:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .samples-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .samples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sample-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .sample-btn:hover {
+      border-color: var(--header-bg);
+      background: #EFF6FF;
+    }
+    .sample-tag {
+      color: var(--header-bg);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step.active {
+      border-color: var(--header-bg);
+      color: var(--heading);
+      background: var(--answerer-bg);
+      font-weight: 600;
+    }
+    .step.done {
+      border-color: #BBF7D0;
+      color: var(--heading);
+      background: var(--checker-bg);
+      font-weight: 600;
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--heading);
+      flex-shrink: 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .card.final-pass {
+      border-left: 4px solid var(--verified);
+    }
+    .card.final-fail {
+      border-left: 4px solid var(--warning);
+    }
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .card-title {
-      font-size: 0.95rem;
+    .card h2 {
+      margin: 0;
+      font-size: 1rem;
       font-weight: 700;
       color: var(--heading);
     }
@@ -265,8 +340,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       align-items: center;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
+      letter-spacing: 0.03em;
     }
     .badge.pass { background: var(--verified); color: #FFFFFF; }
     .badge.fail { background: var(--warning); color: #FFFFFF; }
@@ -276,18 +352,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-size: 0.95rem;
       color: var(--text);
       white-space: pre-wrap;
-      line-height: 1.6;
     }
     .sources-row {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
     .source-chip {
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--heading);
@@ -295,157 +370,203 @@ HTML_PAGE = r"""<!DOCTYPE html>
       border-radius: 6px;
       font-weight: 500;
     }
-
-    details.audit-drawer {
-      margin-top: 12px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-    details.audit-drawer summary {
-      cursor: pointer;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--heading);
-      user-select: none;
-    }
-    .audit-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-top: 12px;
-    }
-    @media (max-width: 780px) {
-      .sidebar { display: none; }
-      .audit-grid { grid-template-columns: 1fr; }
+    .timeline-item {
+      border-left: 2px solid var(--border);
+      padding-left: 14px;
+      margin-left: 6px;
     }
     .agent-box {
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
+      padding: 12px 14px;
+      margin-bottom: 10px;
     }
-    .agent-box.answerer { background: var(--answerer-bg); border-left: 4px solid #2563EB; }
-    .agent-box.checker-pass { background: var(--checker-bg); border-left: 4px solid var(--verified); }
-    .agent-box.checker-fail { background: #FFFBEB; border-left: 4px solid var(--warning); }
+    .agent-box.answerer {
+      background: var(--answerer-bg);
+      border-left: 4px solid #2563EB;
+    }
+    .agent-box.checker-pass {
+      background: var(--checker-bg);
+      border-left: 4px solid var(--verified);
+    }
+    .agent-box.checker-fail {
+      background: #FFFBEB;
+      border-left: 4px solid var(--warning);
+    }
     .agent-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 0.85rem;
       font-weight: 700;
+      margin-bottom: 6px;
       color: var(--heading);
-      margin-bottom: 4px;
     }
     .chunk {
-      background: var(--card);
       border: 1px solid var(--border);
-      border-left: 3px solid var(--heading);
-      border-radius: 8px;
+      border-left: 3px solid var(--header-bg);
       padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.83rem;
+      margin-bottom: 10px;
+      background: var(--card);
+      border-radius: 8px;
+      font-size: 0.85rem;
       color: var(--text);
     }
     .chunk-meta {
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--heading);
       margin-bottom: 4px;
     }
-    .sub-list { margin: 4px 0 0; padding-left: 18px; }
-
-    /* Bottom Composer (ChatGPT / Gemini style) */
-    .composer-wrap {
-      background: var(--bg);
-      border-top: 1px solid var(--border);
-      padding: 14px 20px 18px;
+    .sub-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: var(--text);
     }
-    .composer {
-      max-width: 880px;
-      margin: 0 auto;
-      display: flex;
-      gap: 10px;
-      background: var(--card);
-      border: 1px solid #CBD5E1;
-      border-radius: 14px;
-      padding: 8px 10px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-    .composer input {
-      flex: 1;
-      border: none;
-      outline: none;
-      background: transparent;
-      font-size: 0.96rem;
-      color: var(--heading);
-      padding: 6px 8px;
-    }
-    .composer button {
-      padding: 10px 18px;
-      border-radius: 10px;
-      border: none;
-      background: var(--sidebar-bg);
-      color: #FFFFFF;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.9rem;
-    }
-    .composer button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .loading-row {
+    .loading-card {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       color: var(--heading);
       font-weight: 600;
-      font-size: 0.92rem;
     }
     .spinner {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border: 2.5px solid #CBD5E1;
-      border-top-color: var(--sidebar-bg);
+      border-top-color: var(--header-bg);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .error { color: var(--fail); font-weight: 600; }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="sidebar-header">
-      <div class="brand"><span class="dot"></span> Policy Assistant</div>
-      <div class="brand-sub">Two-Agent RAG &middot; Fuzionest Task 2</div>
-      <button class="new-chat-btn" onclick="startNewChat()">+ New Chat</button>
-    </div>
-    <div class="history-section">
-      <div class="history-title-row">
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Fuzionest Task 2</div>
+        <div style="font-weight:700;font-size:1rem;color:#FFFFFF;">Policy Assistant</div>
+      </div>
+      <div class="sidebar-head">
         <span>Recent History</span>
         <button class="clear-btn" onclick="clearHistory()">Clear</button>
       </div>
-      <div id="historyList"></div>
-    </div>
-  </aside>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">No questions asked yet.</div>
+      </div>
+    </aside>
 
-  <main class="main">
-    <div class="chat-scroll" id="chatScroll">
-      <div class="chat-container" id="chatFeed"></div>
-    </div>
+    <div class="main-area">
+      <header class="top-header">
+        <div class="top-header-inner">
+          <div>
+            <h1>Two-Agent RAG Policy Assistant</h1>
+            <p class="subtitle">ChromaDB Semantic Retrieval + Answerer &amp; Checker Verification Loop (Max 2 Revisions)</p>
+          </div>
+        </div>
+      </header>
 
-    <div class="composer-wrap">
-      <div class="composer">
-        <input id="questionInput" type="text" placeholder="Message Two-Agent Policy Assistant..." />
-        <button id="askBtn" onclick="askQuestion()">Send</button>
+  <div class="container">
+    <div class="search-panel">
+      <div class="input-box">
+        <input id="questionInput" type="text" placeholder="Ask a question about the HR leave policy..." />
+        <button id="askBtn" class="primary" onclick="askQuestion()">Ask Policy Assistant</button>
+      </div>
+      <div class="samples-label">Demo Questions (Click to Run)</div>
+      <div class="samples">
+        <button class="sample-btn" data-q="Can unused leave be carried forward to a subsequent contract, and how are holidays sandwiched between leave treated?" onclick="useSample(this)">
+          <span class="sample-tag">Q1</span>Carry-forward &amp; sandwich holiday rules
+        </button>
+        <button class="sample-btn" data-q="How many days of Casual Leave and Earned Leave are contractual employees entitled to?" onclick="useSample(this)">
+          <span class="sample-tag">Q2</span>Casual Leave &amp; Earned Leave entitlement
+        </button>
+        <button class="sample-btn" data-q="Does the policy provide a monthly gym membership or internet reimbursement?" onclick="useSample(this)">
+          <span class="sample-tag">Q3</span>Unanswerable: Gym membership or internet reimbursement
+        </button>
       </div>
     </div>
-  </main>
+
+    <div class="stepper" id="stepper">
+      <div class="step" id="step1"><span class="step-num">1</span>Retrieve Top-3 Chunks</div>
+      <div class="step" id="step2"><span class="step-num">2</span>Agent 1: Answerer</div>
+      <div class="step" id="step3"><span class="step-num">3</span>Agent 2: Checker</div>
+      <div class="step" id="step4"><span class="step-num">4</span>Verified Output</div>
+    </div>
+
+    <div id="results"></div>
+  </div>
+  </div>
+  </div>
 
   <script>
-    const STORAGE_KEY = 'fuzionest_rag_chats_v1';
-    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let activeChatId = chats.length ? chats[0].id : null;
+    const HISTORY_KEY = 'fuzionest_rag_history_v1';
+    let historyItems = [];
+    let activeHistoryId = null;
 
-    function saveChats() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats.slice(0, 25)));
+    function loadHistory() {
+      try {
+        historyItems = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch {
+        historyItems = [];
+      }
+      renderHistory();
+    }
+
+    function saveHistory(question, data) {
+      const item = {
+        id: Date.now(),
+        question,
+        data,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      historyItems = [item, ...historyItems.filter(h => h.question !== question)].slice(0, 12);
+      activeHistoryId = item.id;
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(historyItems));
+      renderHistory();
+    }
+
+    function clearHistory() {
+      historyItems = [];
+      activeHistoryId = null;
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+    }
+
+    function selectHistory(id) {
+      const item = historyItems.find(h => h.id === id);
+      if (!item) return;
+      activeHistoryId = id;
+      document.getElementById('questionInput').value = item.question;
+      renderHistory();
+      renderResult(item.data);
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      if (!historyItems.length) {
+        list.innerHTML = '<div class="history-empty">No questions asked yet.</div>';
+        return;
+      }
+      list.innerHTML = historyItems.map(item => {
+        const badge = item.data.verified
+          ? '<span style="color:#4ADE80;font-weight:700;">PASS</span>'
+          : '<span style="color:#FBBF24;font-weight:700;">FAIL</span>';
+        const activeClass = item.id === activeHistoryId ? ' active' : '';
+        return `
+          <button class="history-item${activeClass}" onclick="selectHistory(${item.id})">
+            <div>${escapeHtml(item.question)}</div>
+            <div class="history-meta"><span>${item.time}</span>${badge}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function useSample(btn) {
+      document.getElementById('questionInput').value = btn.getAttribute('data-q');
+      askQuestion();
     }
 
     function escapeHtml(str) {
@@ -461,80 +582,112 @@ HTML_PAGE = r"""<!DOCTYPE html>
       return safe;
     }
 
-    function startNewChat() {
-      activeChatId = null;
-      renderSidebar();
-      renderChatFeed();
-      document.getElementById('questionInput').focus();
-    }
-
-    function selectChat(id) {
-      activeChatId = id;
-      renderSidebar();
-      renderChatFeed();
-    }
-
-    function clearHistory() {
-      chats = [];
-      activeChatId = null;
-      saveChats();
-      renderSidebar();
-      renderChatFeed();
-    }
-
-    function renderSidebar() {
-      const list = document.getElementById('historyList');
-      if (!chats.length) {
-        list.innerHTML = '<div class="history-empty">No recent questions yet.</div>';
-        return;
+    function setStepper(mode, revisions) {
+      const ids = ['step1', 'step2', 'step3', 'step4'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'step';
+      });
+      if (mode === 'running') {
+        document.getElementById('step1').classList.add('active');
+        document.getElementById('step2').classList.add('active');
+        document.getElementById('step3').classList.add('active');
+      } else if (mode === 'done') {
+        ids.forEach(id => document.getElementById(id).classList.add('done'));
+        document.getElementById('step3').innerHTML = `<span class="step-num">3</span>Agent 2: Checker (${revisions} rev)`;
       }
-      list.innerHTML = chats.map(c => `
-        <button class="history-item ${c.id === activeChatId ? 'active' : ''}" onclick="selectChat('${c.id}')" title="${escapeHtml(c.title)}">
-          ${escapeHtml(c.title)}
-        </button>
-      `).join('');
     }
 
-    function renderTurnHtml(msg) {
-      if (msg.loading) {
-        return `
-          <div class="msg-row">
-            <div class="user-bubble-wrap"><div class="user-bubble">${escapeHtml(msg.question)}</div></div>
-            <div class="assistant-card"><div class="loading-row"><span class="spinner"></span>Retrieving top 3 chunks and verifying with Agent 1 &amp; Agent 2...</div></div>
-          </div>
-        `;
-      }
-      if (msg.error) {
-        return `
-          <div class="msg-row">
-            <div class="user-bubble-wrap"><div class="user-bubble">${escapeHtml(msg.question)}</div></div>
-            <div class="assistant-card fail"><div class="answer-body" style="color:#DC2626">${escapeHtml(msg.error)}</div></div>
-          </div>
-        `;
-      }
+    async function askQuestion() {
+      const input = document.getElementById('questionInput');
+      const btn = document.getElementById('askBtn');
+      const results = document.getElementById('results');
+      const question = input.value.trim();
+      if (!question) return;
 
-      const d = msg.data;
-      const revisions = Math.max(0, d.history.length - 1);
-      const cardCls = d.verified ? 'pass' : 'fail';
-      const statusBadge = d.verified
+      btn.disabled = true;
+      btn.textContent = 'Running Agents...';
+      setStepper('running', 0);
+      results.innerHTML = '<div class="card loading-card"><span class="spinner"></span>Retrieving top 3 chunks from ChromaDB and running Answerer &amp; Checker agents...</div>';
+
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          results.innerHTML = `<div class="card error">${escapeHtml(data.error || 'Request failed')}</div>`;
+          return;
+        }
+
+        saveHistory(question, data);
+        renderResult(data);
+      } catch (err) {
+        results.innerHTML = `<div class="card error">Error: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ask Policy Assistant';
+      }
+    }
+
+    function renderResult(data) {
+      const results = document.getElementById('results');
+      const revisions = Math.max(0, data.history.length - 1);
+      setStepper('done', revisions);
+
+      const finalClass = data.verified ? 'final-pass' : 'final-fail';
+      const finalBadge = data.verified
         ? '<span class="badge pass">VERIFIED &middot; PASS</span>'
         : '<span class="badge fail">UNVERIFIED &middot; FAIL</span>';
-      const revBadge = `<span class="badge ${revisions > 0 ? 'warn' : 'info'}">${revisions} Revision(s)</span>`;
 
-      const sourceRefs = d.sources.length
-        ? d.sources.map(s => `Page ${s.page_number} (${escapeHtml(s.section_name)})`).join(' · ')
-        : 'No matching policy pages';
+      const revBadgeClass = revisions > 0 ? 'warn' : 'info';
+
+      let html = `
+        <div class="card ${finalClass}">
+          <div class="card-header">
+            <h2>Final Answer</h2>
+            <div>
+              <span class="badge ${revBadgeClass}">${revisions} Revision(s)</span>
+              ${finalBadge}
+            </div>
+          </div>
+          <div class="answer-body">${formatAnswerHtml(data.final_answer)}</div>
+      `;
+
+      if (data.sources.length) {
+        html += '<div class="sources-row">' +
+          data.sources.map(s => `<span class="source-chip">Page ${s.page_number} &middot; ${escapeHtml(s.section_name)}</span>`).join('') +
+          '</div>';
+      }
+      html += '</div>';
+
+      html += '<div class="grid-2">';
+
+      html += '<div class="card"><div class="card-header"><h2>Two-Agent Verification Log</h2></div><div class="timeline-item">';
       const notFoundMsg = 'does not contain sufficient information';
+      const sourceRefs = data.sources.length
+        ? data.sources.map(s => `Page ${s.page_number} (${escapeHtml(s.section_name)})`).join(' · ')
+        : 'No matching policy pages';
 
-      let agentLogs = '';
-      for (const turn of d.history) {
-        const label = turn.round === 0 ? 'Agent 1 &ndash; Initial Draft' : `Agent 1 &ndash; Revision ${turn.round}`;
+      for (const turn of data.history) {
+        const label = turn.round === 0
+          ? 'Agent 1 &ndash; Initial Draft'
+          : `Agent 1 &ndash; Revision (Round ${turn.round})`;
         const isNotMentioned = turn.answer.toLowerCase().includes(notFoundMsg);
-        const a1Status = isNotMentioned ? 'Not mentioned in document' : 'Answered with policy citations';
-        agentLogs += `
+        const a1Status = isNotMentioned
+          ? 'Not mentioned in document'
+          : 'Answered with policy citations';
+
+        html += `
           <div class="agent-box answerer">
             <div class="agent-title"><span>${label}</span><span class="badge info">Answerer</span></div>
-            <div><strong>Status:</strong> ${a1Status}<br/><strong>Citations:</strong> ${sourceRefs}</div>
+            <div class="answer-body"><strong>Status:</strong> ${a1Status}<br/><strong>Citations:</strong> ${sourceRefs}</div>
+            <details style="margin-top:6px;font-size:0.84rem;">
+              <summary style="cursor:pointer;color:var(--heading);font-weight:600;">View full draft</summary>
+              <div class="answer-body" style="margin-top:6px;">${formatAnswerHtml(turn.answer)}</div>
+            </details>
           </div>
         `;
 
@@ -545,144 +698,45 @@ HTML_PAGE = r"""<!DOCTYPE html>
           ? (isNotMentioned ? 'Verified: Not mentioned in document' : `Verified citations (${sourceRefs})`)
           : 'Verification failed — revision requested';
 
-        agentLogs += `
+        html += `
           <div class="agent-box ${chkClass}">
-            <div class="agent-title"><span>Agent 2 &ndash; Checker</span>${chkBadge}</div>
-            <div><strong>Result:</strong> ${chkSummary}<br/><strong>Feedback:</strong> ${escapeHtml(turn.verification.feedback)}</div>
+            <div class="agent-title"><span>Agent 2 &ndash; Checker Audit</span>${chkBadge}</div>
+            <div class="answer-body"><strong>Result:</strong> ${chkSummary}<br/><strong>Feedback:</strong> ${escapeHtml(turn.verification.feedback)}</div>
         `;
         if (turn.verification.unsupported_statements.length) {
-          agentLogs += '<div><strong>Unsupported:</strong><ul class="sub-list">' +
+          html += '<div style="margin-top:6px"><strong>Unsupported Claims:</strong><ul class="sub-list">' +
             turn.verification.unsupported_statements.map(s => `<li>${escapeHtml(s)}</li>`).join('') +
             '</ul></div>';
         }
         if (turn.verification.missing_or_incorrect_citations.length) {
-          agentLogs += '<div><strong>Citation Issues:</strong><ul class="sub-list">' +
+          html += '<div style="margin-top:6px"><strong>Citation Issues:</strong><ul class="sub-list">' +
             turn.verification.missing_or_incorrect_citations.map(s => `<li>${escapeHtml(s)}</li>`).join('') +
             '</ul></div>';
         }
-        agentLogs += '</div>';
+        html += '</div>';
       }
+      html += '</div></div>';
 
-      const chunksHtml = d.retrieved_chunks.map(c => `
-        <div class="chunk">
-          <div class="chunk-meta">Chunk ${c.index} &middot; Page ${c.page_number} &middot; ${escapeHtml(c.section_name)}</div>
-          <div>${escapeHtml(c.text)}</div>
-        </div>
-      `).join('');
-
-      const sourcesHtml = d.sources.length
-        ? '<div class="sources-row">' + d.sources.map(s => `<span class="source-chip">Page ${s.page_number} &middot; ${escapeHtml(s.section_name)}</span>`).join('') + '</div>'
-        : '';
-
-      return `
-        <div class="msg-row">
-          <div class="user-bubble-wrap"><div class="user-bubble">${escapeHtml(msg.question)}</div></div>
-          <div class="assistant-card ${cardCls}">
-            <div class="card-header">
-              <span class="card-title">Policy Assistant</span>
-              <div>${revBadge} ${statusBadge}</div>
-            </div>
-            <div class="answer-body">${formatAnswerHtml(d.final_answer)}</div>
-            ${sourcesHtml}
-            <details class="audit-drawer" open>
-              <summary>Agent 1 &amp; Agent 2 Verification + Retrieved Top-3 Chunks</summary>
-              <div class="audit-grid">
-                <div>${agentLogs}</div>
-                <div>${chunksHtml}</div>
-              </div>
-            </details>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderChatFeed() {
-      const feed = document.getElementById('chatFeed');
-      const chat = chats.find(c => c.id === activeChatId);
-      if (!chat || !chat.messages.length) {
-        feed.innerHTML = `
-          <div class="welcome">
-            <h1>Two-Agent RAG Policy Assistant</h1>
-            <p>Ask any question about the HR Leave Policy. Answers are verified by Agent 2 against the top 3 retrieved chunks.</p>
-            <div class="demo-grid">
-              <div class="demo-card" onclick="useSample(this)" data-q="Can unused leave be carried forward to a subsequent contract, and how are holidays sandwiched between leave treated?">
-                <div class="demo-tag">Q1 &middot; Policy Rules</div>
-                <div class="demo-text">Can unused leave be carried forward to a subsequent contract, and how are holidays sandwiched between leave treated?</div>
-              </div>
-              <div class="demo-card" onclick="useSample(this)" data-q="How many days of Casual Leave and Earned Leave are contractual employees entitled to?">
-                <div class="demo-tag">Q2 &middot; Leave Entitlement</div>
-                <div class="demo-text">How many days of Casual Leave and Earned Leave are contractual employees entitled to?</div>
-              </div>
-              <div class="demo-card" onclick="useSample(this)" data-q="Does the policy provide a monthly gym membership or internet reimbursement?">
-                <div class="demo-tag">Q3 &middot; Unanswerable</div>
-                <div class="demo-text">Does the policy provide a monthly gym membership or internet reimbursement?</div>
-              </div>
-            </div>
+      html += '<div class="card"><div class="card-header"><h2>Retrieved Top-3 Context</h2><span class="badge info">ChromaDB</span></div>';
+      for (const c of data.retrieved_chunks) {
+        html += `
+          <div class="chunk">
+            <div class="chunk-meta">Chunk ${c.index} &middot; Page ${c.page_number} &middot; ${escapeHtml(c.section_name)}</div>
+            <div>${escapeHtml(c.text)}</div>
           </div>
         `;
-        return;
       }
-      feed.innerHTML = chat.messages.map(renderTurnHtml).join('');
-      const scroll = document.getElementById('chatScroll');
-      scroll.scrollTop = scroll.scrollHeight;
-    }
+      html += '</div>';
 
-    function useSample(el) {
-      document.getElementById('questionInput').value = el.getAttribute('data-q');
-      askQuestion();
-    }
-
-    async function askQuestion() {
-      const input = document.getElementById('questionInput');
-      const btn = document.getElementById('askBtn');
-      const question = input.value.trim();
-      if (!question) return;
-
-      input.value = '';
-      btn.disabled = true;
-
-      let chat = chats.find(c => c.id === activeChatId);
-      if (!chat) {
-        chat = { id: 'chat_' + Date.now(), title: question, messages: [] };
-        chats.unshift(chat);
-        activeChatId = chat.id;
-      }
-
-      const pendingMsg = { question, loading: true };
-      chat.messages.push(pendingMsg);
-      saveChats();
-      renderSidebar();
-      renderChatFeed();
-
-      try {
-        const res = await fetch('/ask', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question })
-        });
-        const data = await res.json();
-        pendingMsg.loading = false;
-        if (!res.ok) {
-          pendingMsg.error = data.error || 'Request failed';
-        } else {
-          pendingMsg.data = data;
-        }
-      } catch (err) {
-        pendingMsg.loading = false;
-        pendingMsg.error = 'Error: ' + err.message;
-      } finally {
-        btn.disabled = false;
-        saveChats();
-        renderChatFeed();
-      }
+      html += '</div>';
+      results.innerHTML = html;
     }
 
     document.getElementById('questionInput').addEventListener('keydown', (e) => {
       if (e.key === 'Enter') askQuestion();
     });
 
-    renderSidebar();
-    renderChatFeed();
+    loadHistory();
   </script>
 </body>
 </html>
