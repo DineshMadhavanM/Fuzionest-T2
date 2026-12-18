@@ -33,111 +33,88 @@ HTML_PAGE = r"""<!DOCTYPE html>
   <title>Two-Agent RAG Policy Assistant</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --bg-soft: #111827;
-      --card: #162033;
-      --card-2: #1c2840;
-      --border: #28354f;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --pass: #22c55e;
-      --pass-bg: rgba(34, 197, 94, 0.14);
-      --fail: #f87171;
-      --fail-bg: rgba(248, 113, 113, 0.14);
-      --warn: #fbbf24;
+      --header-bg: #17243A;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --answerer-bg: #EFF6FF;
+      --checker-bg: #F0FDF4;
+      --border: #E2E8F0;
+      --heading: #17243A;
+      --text: #334155;
+      --muted: #64748B;
+      --verified: #16A34A;
+      --warning: #D97706;
+      --fail: #DC2626;
+      --accent: #17243A;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       min-height: 100vh;
     }
-    .container {
+    .top-header {
+      background: var(--header-bg);
+      color: #FFFFFF;
+      padding: 20px 24px;
+      border-bottom: 1px solid #0f172a;
+    }
+    .top-header-inner {
       max-width: 1080px;
       margin: 0 auto;
-      padding: 28px 20px 60px;
-    }
-    .hero {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 20px;
+      align-items: center;
+      gap: 12px;
     }
     .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.12);
       padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--pass);
-      box-shadow: 0 0 8px var(--pass);
+      background: var(--verified);
     }
     h1 {
-      margin: 0 0 6px;
-      font-size: 1.85rem;
+      margin: 0 0 4px;
+      font-size: 1.65rem;
       font-weight: 700;
-      color: #fff;
+      color: #FFFFFF;
       letter-spacing: -0.02em;
     }
     .subtitle {
-      color: var(--muted);
-      font-size: 0.95rem;
+      color: #CBD5E1;
+      font-size: 0.92rem;
       margin: 0;
     }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .meta-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-    }
-    .meta-label {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
-    .meta-value {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #f8fafc;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
     }
     .search-panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
     .input-box {
       display: flex;
@@ -146,34 +123,33 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     input[type="text"] {
       flex: 1;
-      padding: 13px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      color: #fff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: var(--heading);
       font-size: 0.98rem;
       outline: none;
       transition: border-color 0.15s ease;
     }
     input[type="text"]:focus {
-      border-color: var(--accent);
+      border-color: var(--header-bg);
     }
     button.primary {
-      padding: 13px 22px;
-      border-radius: 10px;
+      padding: 12px 22px;
+      border-radius: 8px;
       border: none;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #08101e;
-      font-weight: 700;
+      background: var(--header-bg);
+      color: #FFFFFF;
+      font-weight: 600;
       cursor: pointer;
       font-size: 0.95rem;
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      transition: opacity 0.15s ease;
     }
-    button.primary:hover { opacity: 0.94; }
-    button.primary:active { transform: scale(0.98); }
+    button.primary:hover { opacity: 0.92; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .samples-label {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-bottom: 8px;
       font-weight: 600;
@@ -186,7 +162,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       gap: 8px;
     }
     .sample-btn {
-      background: var(--bg-soft);
+      background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -198,11 +174,11 @@ HTML_PAGE = r"""<!DOCTYPE html>
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .sample-btn:hover {
-      border-color: var(--accent);
-      background: var(--card-2);
+      border-color: var(--header-bg);
+      background: #EFF6FF;
     }
     .sample-tag {
-      color: var(--accent);
+      color: var(--header-bg);
       font-weight: 700;
       margin-right: 6px;
     }
@@ -210,7 +186,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .step {
       background: var(--card);
@@ -224,14 +200,16 @@ HTML_PAGE = r"""<!DOCTYPE html>
       gap: 8px;
     }
     .step.active {
-      border-color: var(--accent);
-      color: #fff;
-      background: rgba(56, 189, 248, 0.1);
+      border-color: var(--header-bg);
+      color: var(--heading);
+      background: var(--answerer-bg);
+      font-weight: 600;
     }
     .step.done {
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #dcfce7;
-      background: rgba(34, 197, 94, 0.08);
+      border-color: #BBF7D0;
+      color: var(--heading);
+      background: var(--checker-bg);
+      font-weight: 600;
     }
     .step-num {
       width: 22px;
@@ -242,8 +220,9 @@ HTML_PAGE = r"""<!DOCTYPE html>
       justify-content: center;
       font-weight: 700;
       font-size: 0.75rem;
-      background: var(--bg-soft);
+      background: var(--bg);
       border: 1px solid var(--border);
+      color: var(--heading);
       flex-shrink: 0;
     }
     .grid-2 {
@@ -262,14 +241,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
       border-radius: 12px;
       padding: 18px;
       margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .card.final-pass {
-      border-color: rgba(34, 197, 94, 0.5);
-      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--card));
+      border-left: 4px solid var(--verified);
     }
     .card.final-fail {
-      border-color: rgba(248, 113, 113, 0.5);
-      background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), var(--card));
+      border-left: 4px solid var(--warning);
     }
     .card-header {
       display: flex;
@@ -282,7 +260,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
       margin: 0;
       font-size: 1rem;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--heading);
     }
     .badge {
       display: inline-flex;
@@ -293,12 +271,13 @@ HTML_PAGE = r"""<!DOCTYPE html>
       font-weight: 700;
       letter-spacing: 0.03em;
     }
-    .badge.pass { background: var(--pass-bg); color: var(--pass); border: 1px solid rgba(34, 197, 94, 0.35); }
-    .badge.fail { background: var(--fail-bg); color: var(--fail); border: 1px solid rgba(248, 113, 113, 0.35); }
-    .badge.info { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .badge.pass { background: var(--verified); color: #FFFFFF; }
+    .badge.fail { background: var(--warning); color: #FFFFFF; }
+    .badge.warn { background: #FEF3C7; color: var(--warning); border: 1px solid #FDE68A; }
+    .badge.info { background: #E2E8F0; color: var(--heading); }
     .answer-body {
-      font-size: 0.96rem;
-      color: #f1f5f9;
+      font-size: 0.95rem;
+      color: var(--text);
       white-space: pre-wrap;
     }
     .sources-row {
@@ -311,71 +290,79 @@ HTML_PAGE = r"""<!DOCTYPE html>
     }
     .source-chip {
       font-size: 0.78rem;
-      background: var(--bg-soft);
+      background: var(--bg);
       border: 1px solid var(--border);
-      color: var(--accent);
+      color: var(--heading);
       padding: 4px 10px;
       border-radius: 6px;
+      font-weight: 500;
     }
     .timeline-item {
       border-left: 2px solid var(--border);
       padding-left: 14px;
       margin-left: 6px;
-      margin-bottom: 14px;
     }
     .agent-box {
-      background: var(--bg-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
       margin-bottom: 10px;
     }
-    .agent-box.checker-pass { border-left: 3px solid var(--pass); }
-    .agent-box.checker-fail { border-left: 3px solid var(--fail); }
-    .agent-box.answerer { border-left: 3px solid var(--accent); }
+    .agent-box.answerer {
+      background: var(--answerer-bg);
+      border-left: 4px solid #2563EB;
+    }
+    .agent-box.checker-pass {
+      background: var(--checker-bg);
+      border-left: 4px solid var(--verified);
+    }
+    .agent-box.checker-fail {
+      background: #FFFBEB;
+      border-left: 4px solid var(--warning);
+    }
     .agent-title {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 700;
       margin-bottom: 6px;
-      color: #fff;
+      color: var(--heading);
     }
     .chunk {
       border: 1px solid var(--border);
-      border-left: 3px solid var(--accent-2);
+      border-left: 3px solid var(--header-bg);
       padding: 10px 12px;
       margin-bottom: 10px;
-      background: var(--bg-soft);
+      background: var(--card);
       border-radius: 8px;
       font-size: 0.85rem;
-      color: #cbd5e1;
+      color: var(--text);
     }
     .chunk-meta {
       font-size: 0.76rem;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--heading);
       margin-bottom: 4px;
     }
     .sub-list {
       margin: 6px 0 0;
       padding-left: 18px;
       font-size: 0.86rem;
-      color: #cbd5e1;
+      color: var(--text);
     }
     .loading-card {
       display: flex;
       align-items: center;
       gap: 12px;
-      color: var(--accent);
+      color: var(--heading);
       font-weight: 600;
     }
     .spinner {
       width: 18px;
       height: 18px;
-      border: 2.5px solid rgba(56, 189, 248, 0.25);
-      border-top-color: var(--accent);
+      border: 2.5px solid #CBD5E1;
+      border-top-color: var(--header-bg);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -384,15 +371,17 @@ HTML_PAGE = r"""<!DOCTYPE html>
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="hero">
+  <header class="top-header">
+    <div class="top-header-inner">
       <div>
         <div class="eyebrow"><span class="dot"></span> Fuzionest Internship &middot; Task 2</div>
         <h1>Two-Agent RAG Policy Assistant</h1>
         <p class="subtitle">ChromaDB Semantic Retrieval + Answerer &amp; Checker Verification Loop (Max 2 Revisions)</p>
       </div>
     </div>
+  </header>
 
+  <div class="container">
     <div class="search-panel">
       <div class="input-box">
         <input id="questionInput" type="text" placeholder="Ask a question about the HR leave policy..." />
@@ -489,12 +478,14 @@ HTML_PAGE = r"""<!DOCTYPE html>
           ? '<span class="badge pass">VERIFIED &middot; PASS</span>'
           : '<span class="badge fail">UNVERIFIED &middot; FAIL</span>';
 
+        const revBadgeClass = revisions > 0 ? 'warn' : 'info';
+
         let html = `
           <div class="card ${finalClass}">
             <div class="card-header">
               <h2>Final Answer</h2>
               <div>
-                <span class="badge info">${revisions} Revision(s)</span>
+                <span class="badge ${revBadgeClass}">${revisions} Revision(s)</span>
                 ${finalBadge}
               </div>
             </div>
@@ -510,7 +501,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
 
         html += '<div class="grid-2">';
 
-        // Left column: Two-Agent Conversation Timeline
         html += '<div class="card"><div class="card-header"><h2>Two-Agent Verification Log</h2></div><div class="timeline-item">';
         for (const turn of data.history) {
           const label = turn.round === 0
@@ -547,7 +537,6 @@ HTML_PAGE = r"""<!DOCTYPE html>
         }
         html += '</div></div>';
 
-        // Right column: Retrieved Top-3 Chunks
         html += '<div class="card"><div class="card-header"><h2>Retrieved Top-3 Context</h2><span class="badge info">ChromaDB</span></div>';
         for (const c of data.retrieved_chunks) {
           html += `
