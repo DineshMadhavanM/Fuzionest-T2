@@ -33,40 +33,112 @@ HTML_PAGE = """<!DOCTYPE html>
   <title>Two-Agent RAG Policy Assistant</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
+      --bg: #0b1120;
+      --bg-soft: #111827;
+      --card: #162033;
+      --card-2: #1c2840;
+      --border: #28354f;
       --text: #e2e8f0;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-2: #818cf8;
       --pass: #22c55e;
-      --fail: #ef4444;
+      --pass-bg: rgba(34, 197, 94, 0.14);
+      --fail: #f87171;
+      --fail-bg: rgba(248, 113, 113, 0.14);
+      --warn: #fbbf24;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      min-height: 100vh;
     }
     .container {
-      max-width: 920px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 24px 16px 48px;
+      padding: 28px 20px 60px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; color: #fff; }
-    .subtitle { color: var(--muted); margin-bottom: 18px; font-size: 0.95rem; }
-    .status-bar {
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pass);
+      box-shadow: 0 0 8px var(--pass);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin: 0;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .meta-pill {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 16px;
-      margin-bottom: 18px;
-      font-size: 0.9rem;
-      color: var(--muted);
+      padding: 10px 14px;
     }
-    .status-bar strong { color: var(--text); }
+    .meta-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .meta-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
     .input-box {
       display: flex;
       gap: 10px;
@@ -74,94 +146,284 @@ HTML_PAGE = """<!DOCTYPE html>
     }
     input[type="text"] {
       flex: 1;
-      padding: 12px 14px;
-      border-radius: 8px;
+      padding: 13px 16px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--bg-soft);
       color: #fff;
-      font-size: 1rem;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.15s ease;
     }
-    button {
-      padding: 12px 20px;
-      border-radius: 8px;
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+    button.primary {
+      padding: 13px 22px;
+      border-radius: 10px;
       border: none;
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #08101e;
+      font-weight: 700;
       cursor: pointer;
       font-size: 0.95rem;
+      transition: transform 0.1s ease, opacity 0.15s ease;
     }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.primary:hover { opacity: 0.94; }
+    button.primary:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .samples-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
     .samples {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 22px;
     }
     .sample-btn {
-      background: var(--card);
+      background: var(--bg-soft);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 6px 10px;
-      font-size: 0.82rem;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
       font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
-    .sample-btn:hover { border-color: var(--accent); }
-    .card {
+    .sample-btn:hover {
+      border-color: var(--accent);
+      background: var(--card-2);
+    }
+    .sample-tag {
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .step {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 16px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .step.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(56, 189, 248, 0.1);
+    }
+    .step.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+      background: rgba(34, 197, 94, 0.08);
+    }
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 840px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stepper { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
       margin-bottom: 16px;
     }
+    .card.final-pass {
+      border-color: rgba(34, 197, 94, 0.5);
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.08), var(--card));
+    }
+    .card.final-fail {
+      border-color: rgba(248, 113, 113, 0.5);
+      background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), var(--card));
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
     .card h2 {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
-      color: var(--accent);
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #f8fafc;
     }
     .badge {
-      display: inline-block;
-      padding: 2px 8px;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      margin-left: 8px;
+      letter-spacing: 0.03em;
     }
-    .badge.pass { background: rgba(34, 197, 94, 0.18); color: var(--pass); }
-    .badge.fail { background: rgba(239, 68, 68, 0.18); color: var(--fail); }
-    .chunk {
-      border-left: 3px solid var(--accent);
-      padding: 6px 10px;
-      margin-bottom: 8px;
-      background: rgba(15, 23, 42, 0.5);
-      border-radius: 0 6px 6px 0;
-      font-size: 0.9rem;
-    }
-    pre, .pre-wrap {
+    .badge.pass { background: var(--pass-bg); color: var(--pass); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge.fail { background: var(--fail-bg); color: var(--fail); border: 1px solid rgba(248, 113, 113, 0.35); }
+    .badge.info { background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3); }
+    .answer-body {
+      font-size: 0.96rem;
+      color: #f1f5f9;
       white-space: pre-wrap;
-      font-family: inherit;
-      margin: 0;
     }
-    ul { margin: 6px 0 0; padding-left: 20px; }
+    .sources-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .source-chip {
+      font-size: 0.78rem;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+    .timeline-item {
+      border-left: 2px solid var(--border);
+      padding-left: 14px;
+      margin-left: 6px;
+      margin-bottom: 14px;
+    }
+    .agent-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .agent-box.checker-pass { border-left: 3px solid var(--pass); }
+    .agent-box.checker-fail { border-left: 3px solid var(--fail); }
+    .agent-box.answerer { border-left: 3px solid var(--accent); }
+    .agent-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .chunk {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent-2);
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: var(--bg-soft);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+    .chunk-meta {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .sub-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+    }
+    .loading-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .error { color: var(--fail); font-weight: 600; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Two-Agent RAG Policy Assistant</h1>
-    <div class="subtitle">Fuzionest Internship Task 2 &middot; Answerer + Checker Verification Loop</div>
-
-    <div class="status-bar" id="statusBar">Loading policy status...</div>
-
-    <div class="input-box">
-      <input id="questionInput" type="text" placeholder="Ask a question about the HR leave policy..." />
-      <button id="askBtn" onclick="askQuestion()">Ask</button>
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Fuzionest Internship &middot; Task 2</div>
+        <h1>Two-Agent RAG Policy Assistant</h1>
+        <p class="subtitle">ChromaDB Semantic Retrieval + Answerer &amp; Checker Verification Loop (Max 2 Revisions)</p>
+      </div>
     </div>
 
-    <div class="samples">
-      <button class="sample-btn" onclick="useSample(this.textContent)">Can unused leave be carried forward to a subsequent contract, and how are holidays sandwiched between leave treated?</button>
-      <button class="sample-btn" onclick="useSample(this.textContent)">How many days of Casual Leave and Earned Leave are contractual employees entitled to?</button>
-      <button class="sample-btn" onclick="useSample(this.textContent)">Does the policy provide a monthly gym membership or internet reimbursement?</button>
+    <div class="meta-grid" id="statusBar">
+      <div class="meta-pill"><div class="meta-label">Policy Document</div><div class="meta-value">Loading...</div></div>
+      <div class="meta-pill"><div class="meta-label">Pages / Chunks</div><div class="meta-value">...</div></div>
+      <div class="meta-pill"><div class="meta-label">Embeddings</div><div class="meta-value">all-MiniLM-L6-v2</div></div>
+      <div class="meta-pill"><div class="meta-label">Groq LLM</div><div class="meta-value">...</div></div>
+    </div>
+
+    <div class="search-panel">
+      <div class="input-box">
+        <input id="questionInput" type="text" placeholder="Ask a question about the HR leave policy..." />
+        <button id="askBtn" class="primary" onclick="askQuestion()">Ask Policy Assistant</button>
+      </div>
+      <div class="samples-label">Demo Questions (Click to Run)</div>
+      <div class="samples">
+        <button class="sample-btn" data-q="Can unused leave be carried forward to a subsequent contract, and how are holidays sandwiched between leave treated?" onclick="useSample(this)">
+          <span class="sample-tag">Q1</span>Carry-forward &amp; sandwich holiday rules
+        </button>
+        <button class="sample-btn" data-q="How many days of Casual Leave and Earned Leave are contractual employees entitled to?" onclick="useSample(this)">
+          <span class="sample-tag">Q2</span>Casual Leave &amp; Earned Leave entitlement
+        </button>
+        <button class="sample-btn" data-q="Does the policy provide a monthly gym membership or internet reimbursement?" onclick="useSample(this)">
+          <span class="sample-tag">Q3</span>Unanswerable: Gym membership or internet reimbursement
+        </button>
+      </div>
+    </div>
+
+    <div class="stepper" id="stepper">
+      <div class="step" id="step1"><span class="step-num">1</span>Retrieve Top-3 Chunks</div>
+      <div class="step" id="step2"><span class="step-num">2</span>Agent 1: Answerer</div>
+      <div class="step" id="step3"><span class="step-num">3</span>Agent 2: Checker</div>
+      <div class="step" id="step4"><span class="step-num">4</span>Verified Output</div>
     </div>
 
     <div id="results"></div>
@@ -171,15 +433,16 @@ HTML_PAGE = """<!DOCTYPE html>
     async function loadStatus() {
       const res = await fetch('/status');
       const data = await res.json();
-      document.getElementById('statusBar').innerHTML =
-        `<strong>Document:</strong> ${data.document_name} &nbsp;|&nbsp; ` +
-        `<strong>Pages:</strong> ${data.total_pages} &nbsp;|&nbsp; ` +
-        `<strong>Chunks:</strong> ${data.total_chunks} &nbsp;|&nbsp; ` +
-        `<strong>Model:</strong> ${data.model_name}`;
+      document.getElementById('statusBar').innerHTML = `
+        <div class="meta-pill"><div class="meta-label">Policy Document</div><div class="meta-value" title="${escapeHtml(data.document_name)}">${escapeHtml(data.document_name)}</div></div>
+        <div class="meta-pill"><div class="meta-label">Indexed Content</div><div class="meta-value">${data.total_pages} Pages &middot; ${data.total_chunks} Chunks</div></div>
+        <div class="meta-pill"><div class="meta-label">Embeddings + Vector DB</div><div class="meta-value">all-MiniLM-L6-v2 &middot; ChromaDB</div></div>
+        <div class="meta-pill"><div class="meta-label">Groq LLM</div><div class="meta-value">${escapeHtml(data.model_name)}</div></div>
+      `;
     }
 
-    function useSample(text) {
-      document.getElementById('questionInput').value = text;
+    function useSample(btn) {
+      document.getElementById('questionInput').value = btn.getAttribute('data-q');
       askQuestion();
     }
 
@@ -190,6 +453,28 @@ HTML_PAGE = """<!DOCTYPE html>
         .replace(/>/g, '&gt;');
     }
 
+    function formatAnswerHtml(str) {
+      let safe = escapeHtml(str);
+      safe = safe.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      return safe;
+    }
+
+    function setStepper(mode, revisions) {
+      const ids = ['step1', 'step2', 'step3', 'step4'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'step';
+      });
+      if (mode === 'running') {
+        document.getElementById('step1').classList.add('active');
+        document.getElementById('step2').classList.add('active');
+        document.getElementById('step3').classList.add('active');
+      } else if (mode === 'done') {
+        ids.forEach(id => document.getElementById(id).classList.add('done'));
+        document.getElementById('step3').innerHTML = `<span class="step-num">3</span>Agent 2: Checker (${revisions} rev)`;
+      }
+    }
+
     async function askQuestion() {
       const input = document.getElementById('questionInput');
       const btn = document.getElementById('askBtn');
@@ -198,8 +483,9 @@ HTML_PAGE = """<!DOCTYPE html>
       if (!question) return;
 
       btn.disabled = true;
-      btn.textContent = 'Thinking...';
-      results.innerHTML = '<div class="card">Retrieving top 3 chunks and running Answerer & Checker agents...</div>';
+      btn.textContent = 'Running Agents...';
+      setStepper('running', 0);
+      results.innerHTML = '<div class="card loading-card"><span class="spinner"></span>Retrieving top 3 chunks from ChromaDB and running Answerer &amp; Checker agents...</div>';
 
       try {
         const res = await fetch('/ask', {
@@ -213,49 +499,91 @@ HTML_PAGE = """<!DOCTYPE html>
           return;
         }
 
-        let html = '';
+        const revisions = Math.max(0, data.history.length - 1);
+        setStepper('done', revisions);
 
-        html += '<div class="card"><h2>Retrieved Top-3 Context</h2>';
-        for (const c of data.retrieved_chunks) {
-          html += `<div class="chunk"><strong>Chunk ${c.index} &ndash; Page ${c.page_number}</strong> (Section: ${escapeHtml(c.section_name)})<br/>${escapeHtml(c.text)}</div>`;
+        const finalClass = data.verified ? 'final-pass' : 'final-fail';
+        const finalBadge = data.verified
+          ? '<span class="badge pass">VERIFIED &middot; PASS</span>'
+          : '<span class="badge fail">UNVERIFIED &middot; FAIL</span>';
+
+        let html = `
+          <div class="card ${finalClass}">
+            <div class="card-header">
+              <h2>Final Answer</h2>
+              <div>
+                <span class="badge info">${revisions} Revision(s)</span>
+                ${finalBadge}
+              </div>
+            </div>
+            <div class="answer-body">${formatAnswerHtml(data.final_answer)}</div>
+        `;
+
+        if (data.sources.length) {
+          html += '<div class="sources-row">' +
+            data.sources.map(s => `<span class="source-chip">Page ${s.page_number} &middot; ${escapeHtml(s.section_name)}</span>`).join('') +
+            '</div>';
         }
         html += '</div>';
 
-        for (const turn of data.history) {
-          const label = turn.round === 0 ? 'Agent 1 &ndash; Initial Answer' : `Agent 1 &ndash; Revised Answer (Round ${turn.round})`;
-          html += `<div class="card"><h2>${label}</h2><div class="pre-wrap">${escapeHtml(turn.answer)}</div></div>`;
+        html += '<div class="grid-2">';
 
-          const badgeClass = turn.verification.verification_status === 'PASS' ? 'pass' : 'fail';
-          html += `<div class="card"><h2>Agent 2 &ndash; Checker <span class="badge ${badgeClass}">${turn.verification.verification_status}</span></h2>`;
-          html += `<div class="pre-wrap"><strong>Feedback:</strong> ${escapeHtml(turn.verification.feedback)}</div>`;
+        // Left column: Two-Agent Conversation Timeline
+        html += '<div class="card"><div class="card-header"><h2>Two-Agent Verification Log</h2></div><div class="timeline-item">';
+        for (const turn of data.history) {
+          const label = turn.round === 0
+            ? 'Agent 1 &ndash; Initial Answer'
+            : `Agent 1 &ndash; Revised Answer (Round ${turn.round})`;
+
+          html += `
+            <div class="agent-box answerer">
+              <div class="agent-title"><span>${label}</span><span class="badge info">Answerer</span></div>
+              <div class="answer-body">${formatAnswerHtml(turn.answer)}</div>
+            </div>
+          `;
+
+          const isPass = turn.verification.verification_status === 'PASS';
+          const chkClass = isPass ? 'checker-pass' : 'checker-fail';
+          const chkBadge = isPass ? '<span class="badge pass">PASS</span>' : '<span class="badge fail">FAIL</span>';
+
+          html += `
+            <div class="agent-box ${chkClass}">
+              <div class="agent-title"><span>Agent 2 &ndash; Checker Audit</span>${chkBadge}</div>
+              <div class="answer-body"><strong>Feedback:</strong> ${escapeHtml(turn.verification.feedback)}</div>
+          `;
           if (turn.verification.unsupported_statements.length) {
-            html += '<div><strong>Unsupported Claims:</strong><ul>' +
+            html += '<div style="margin-top:6px"><strong>Unsupported Claims:</strong><ul class="sub-list">' +
               turn.verification.unsupported_statements.map(s => `<li>${escapeHtml(s)}</li>`).join('') +
               '</ul></div>';
           }
           if (turn.verification.missing_or_incorrect_citations.length) {
-            html += '<div><strong>Citation Issues:</strong><ul>' +
+            html += '<div style="margin-top:6px"><strong>Citation Issues:</strong><ul class="sub-list">' +
               turn.verification.missing_or_incorrect_citations.map(s => `<li>${escapeHtml(s)}</li>`).join('') +
               '</ul></div>';
           }
           html += '</div>';
         }
+        html += '</div></div>';
 
-        const finalBadge = data.verified ? '<span class="badge pass">VERIFIED</span>' : '<span class="badge fail">UNVERIFIED</span>';
-        html += `<div class="card"><h2>Final Answer ${finalBadge}</h2><div class="pre-wrap">${escapeHtml(data.final_answer)}</div>`;
-        if (data.sources.length) {
-          html += '<div style="margin-top:12px"><strong>Sources:</strong><ul>' +
-            data.sources.map(s => `<li>${escapeHtml(s.document_name)}, Page ${s.page_number} (Section: ${escapeHtml(s.section_name)})</li>`).join('') +
-            '</ul></div>';
+        // Right column: Retrieved Top-3 Chunks
+        html += '<div class="card"><div class="card-header"><h2>Retrieved Top-3 Context</h2><span class="badge info">ChromaDB</span></div>';
+        for (const c of data.retrieved_chunks) {
+          html += `
+            <div class="chunk">
+              <div class="chunk-meta">Chunk ${c.index} &middot; Page ${c.page_number} &middot; ${escapeHtml(c.section_name)}</div>
+              <div>${escapeHtml(c.text)}</div>
+            </div>
+          `;
         }
         html += '</div>';
 
+        html += '</div>';
         results.innerHTML = html;
       } catch (err) {
         results.innerHTML = `<div class="card error">Error: ${escapeHtml(err.message)}</div>`;
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Ask';
+        btn.textContent = 'Ask Policy Assistant';
       }
     }
 
