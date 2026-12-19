@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List
 
@@ -520,7 +521,7 @@ HTML_PAGE = r"""<!DOCTYPE html>
         id: Date.now(),
         question,
         data,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        time: data.timestamp || new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })
       };
       historyItems = [item, ...historyItems.filter(h => h.question !== question)].slice(0, 12);
       activeHistoryId = item.id;
@@ -862,6 +863,7 @@ def run_two_agent_pipeline(state: AppState, question: str) -> Dict[str, Any]:
         "final_answer": current_answer,
         "verified": verification.verification_status == "PASS",
         "sources": sources,
+        "timestamp": datetime.now().strftime("%I:%M %p"),
     }
 
 
