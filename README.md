@@ -132,7 +132,7 @@ Get a free Groq API key at: https://console.groq.com/keys
 Place a 3–5 page **text-based** HR or employee leave policy PDF inside `data/` (for example, `data/leave_policy.pdf` or update `POLICY_PDF_PATH` in `.env`).
 
 **Public Policy PDF Source:**
-- Placed in `data/`: `Leave-Policy-for-Contractual-Employees.pdf` (user-provided 5-page contractual employee leave policy PDF).
+- Placed in `data/`: `Leave-Policy-for-Contractual-Employees.pdf` — **Indira Gandhi Rashtriya Uran Akademi (IGRUA) Leave Policy for Contractual Employees** (5 pages).
 - Example public text-based HR Leave Policy PDFs you can also use:
   - Adobe India Leave and Holiday Policy: https://www.adobe.com/content/dam/cc/en/careers/benefits/pdfs/Adobe-India-Leave-and-Holiday-Policy.pdf
   - IILM University Leave Policy: https://iilm.edu/uploads/all/2023/08/Leave-Policy.pdf
@@ -141,6 +141,7 @@ Place a 3–5 page **text-based** HR or employee leave policy PDF inside `data/`
 
 ## 8. Running the Application
 
+### Option A: Terminal CLI
 ```powershell
 python main.py
 ```
@@ -150,17 +151,23 @@ The CLI will:
 2. Load `sentence-transformers/all-MiniLM-L6-v2` and index chunks into `chroma_db/`.
 3. Prompt you for questions in a continuous loop (type `exit` or `quit` to stop).
 
+### Option B: Web UI Server
+```powershell
+python server.py
+```
+Then open **http://127.0.0.1:8000** in your browser to use the interactive Web UI (with Recent History sidebar, Two-Agent Verification Log, and Retrieved Top-3 Context).
+
 ---
 
 ## 9. Demonstration Questions & Expected Behavior
 
 1. **Question 1 (Explicitly in the policy):**  
-   *"How many days of annual or earned leave are employees entitled to?"*  
-   **Expected:** Top 3 chunks retrieved -> Agent 1 answers with exact entitlement and page/section citation -> Agent 2 verifies all claims against the chunks and returns `PASS`.
+   *"Can unused leave be carried forward to a subsequent contract, and how are holidays sandwiched between leave treated?"*  
+   **Expected:** Top 3 chunks retrieved (Pages 2 & 5) -> Agent 1 answers with exact rules and citations -> Agent 2 verifies all claims against the chunks and returns `PASS`.
 
 2. **Question 2 (Different section of the policy):**  
-   *"What is the procedure for applying for sick leave or submitting a medical certificate?"*  
-   **Expected:** Retrieves chunks from the Sick/Medical Leave & Approval Procedure sections -> Agent 1 answers with citations -> Agent 2 verifies (and requests revision if any citation or detail is unsupported).
+   *"How many days of Casual Leave and Earned Leave are contractual employees entitled to?"*  
+   **Expected:** Retrieves chunks from Page 3 (`2.5 days` Earned Leave/month, `1 day` Casual Leave/month) -> Agent 1 answers with citations -> Agent 2 returns `PASS`.
 
 3. **Question 3 (Absent from the policy – Unanswerable):**  
    *"Does the company provide a monthly gym membership or internet reimbursement?"*  
